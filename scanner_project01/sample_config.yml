@@ -1,0 +1,42 @@
+
+app_name: MyWebApp
+version: 1.0.1
+environment: development
+
+
+database:
+  host: localhost
+  port: 5432
+  user: admin_user
+  password: super_secret_password
+  db_name: my_app_db
+
+
+server:
+  port: 8080
+  timeout_ms: 5000
+  log_level: info
+
+
+features:
+  user_authentication: true
+  analytics_enabled: false
+  caching_enabled: true
+
+
+cors_allowed_origins:
+  - https://example.com
+  - http://localhost:3000
+
+
+users:
+  - id: 101
+    name: Alice
+    role: admin
+  - id: 102
+    name: Bob
+    role: user
+    last_login: 2025-08-22T10:00:00Z
+  - id: 103
+    name: Charlie
+    role: guest

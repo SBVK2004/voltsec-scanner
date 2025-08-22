@@ -1,0 +1,15 @@
+id: "test-scope"
+info:
+  name: "Test Scope Template"
+  author: "Subarna"
+  severity: "info"
+  description: "Simple test template to validate scanner pipeline"
+
+requests:
+  - method: GET
+    path:
+      - "http://example.com"
+    matchers:
+      - type: status
+        status:
+          - 200

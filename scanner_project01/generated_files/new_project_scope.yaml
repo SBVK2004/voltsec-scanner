@@ -1,0 +1,62 @@
+```yaml
+new_project_scope:
+  version: 1.0
+  description: Scope definition for a new project.
+  phases:
+    - name: Initiation
+      tasks:
+        - name: Project Charter Creation
+          status: pending
+          owner: Project Manager
+          due_date: 2024-10-27
+        - name: Stakeholder Identification
+          status: pending
+          owner: Project Manager
+          due_date: 2024-10-27
+    - name: Planning
+      tasks:
+        - name: Requirements Gathering
+          status: pending
+          owner: Business Analyst
+          due_date: 2024-11-03
+        - name: Design Document Creation
+          status: pending
+          owner: Architect
+          due_date: 2024-11-10
+        - name: Task Breakdown
+          status: pending
+          owner: Project Manager
+          due_date: 2024-11-10
+    - name: Execution
+      tasks:
+        - name: Development
+          status: pending
+          owner: Development Team
+          due_date: 2024-12-01
+        - name: Testing
+          status: pending
+          owner: QA Team
+          due_date: 2024-12-08
+    - name: Closure
+      tasks:
+        - name: Deployment
+          status: pending
+          owner: DevOps Team
+          due_date: 2024-12-15
+        - name: Project Sign-off
+          status: pending
+          owner: Project Manager
+          due_date: 2024-12-22
+  resources:
+    - name: Budget
+      amount: 100000
+      status: approved
+    - name: Personnel
+      team: Development Team
+      members:
+        - name: John Doe
+          role: Developer
+        - name: Jane Smith
+          role: Tester
+
+```

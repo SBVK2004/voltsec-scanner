@@ -1,0 +1,14 @@
+id: "web-basic-check"
+info:
+  name: "Basic Web Reachability"
+  author: "Voltsec"
+  severity: "info"
+  description: "Checks that the target is reachable and returns 200"
+
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+    matchers:
+      - type: status
+        status: [200]

@@ -1,0 +1,87 @@
+id: server-side-recon-misconfig
+info:
+  name: Server-Side Software Recon and Common Misconfigurations
+  author: YourName # Replace with your name or handle
+  severity: info # Set to 'info' as initial findings are often informational
+  description: |
+    This template performs reconnaissance on server-side software by checking for common
+    headers and attempts to identify common misconfigurations such as exposed sensitive files,
+    backup directories, and default admin/info pages.
+  reference:
+    - https://owasp.org/www-project-top-10/2021/A05_Security_Misconfiguration
+    - https://owasp.org/www-project-top-10/2021/A01_Broken_Access_Control
+  tags: server, recon, misconfig, info-disclosure, exposure, default-files, backup
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/" # Base URL for general headers and potential directory listings
+      - "{{BaseURL}}/.git/config" # Git repository configuration
+      - "{{BaseURL}}/.svn/entries" # SVN repository entries
+      - "{{BaseURL}}/backup.zip" # Common backup file
+      - "{{BaseURL}}/website.tar.gz" # Another common backup file
+      - "{{BaseURL}}/admin/" # Common admin panel path
+      - "{{BaseURL}}/phpinfo.php" # PHP info page (often exposes sensitive config)
+      - "{{BaseURL}}/test.php" # Common test file
+      - "{{BaseURL}}/server-status" # Apache server status
+      - "{{BaseURL}}/robots.txt" # Robots.txt (can disclose sensitive paths)
+      - "{{BaseURL}}/crossdomain.xml" # Flash/Silverlight policy file (can be misconfigured)
+
+    redirects: true # Follow redirects to catch cases where files are redirected
+    max-redirects: 5
+
+    matchers-condition: or # Match if ANY of the following matchers are true
+    matchers:
+      # --- Information Disclosure via Headers ---
+      - type: regex
+        part: header
+        name: "Server Header Disclosure"
+        regex:
+          - "Server: (Apache|Nginx|Microsoft-IIS|LiteSpeed|OpenResty|Cloudflare|Varnish|ATS)/[0-9.]+"
+          - "X-Powered-By: (PHP|ASP.NET|Express|Next.js|Spring|Node.js|Python|WordPress|Joomla|Drupal)"
+          - "X-AspNet-Version: [0-9.]+"
+          - "X-Generator: (WordPress|Joomla|Drupal|Magento)"
+        condition: or # Match if any of these header patterns are found
+        severity: info # Informational, not a direct vulnerability
+
+      # --- Exposed Sensitive Files/Directories ---
+      - type: status
+        status:
+          - 200 # Check for 200 OK
+        condition: and # All conditions must be met for this matcher
+        # This condition ensures we only flag a 200 if it's for a specific sensitive path
+        # and contains relevant content.
+        # This is where you'd add more specific content checks for each path.
+        # For simplicity, this example uses `words` to check for common content.
+        # In a real scenario, you'd have more specific matchers for each path.
+        matchers:
+          - type: word
+            part: body
+            words:
+              - "[core]" # For .git/config
+              - "svn:entry" # For .svn/entries
+              - "PK" # For zip files (magic bytes)
+              - "<title>phpinfo()</title>" # For phpinfo.php
+              - "Index of /" # For directory listings
+              - "User-agent: *" # For robots.txt
+              - "<allow-access-from domain=" # For crossdomain.xml
+              - "Apache Server Status" # For server-status
+            condition: or # Match if any of these words are found in the body
+
+      # --- Common Admin/Login Page Detection (might be legitimate, but worth noting) ---
+      - type: status
+        status:
+          - 200
+          - 302 # Could be a redirect to login
+        condition: and
+        matchers:
+          - type: word
+            part: body
+            words:
+              - "Admin Login"
+              - "Dashboard"
+              - "Login Form"
+              - "Sign In"
+              - "wp-login.php"
+            condition: or
+        severity: low # Existence of admin panel is low severity, but highlights a potential entry point

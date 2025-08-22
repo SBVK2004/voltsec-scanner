@@ -1,0 +1,24 @@
+id: missing-strict-transport-security
+
+info:
+  name: Missing Strict-Transport-Security Header
+  author: your-name
+  severity: low
+  description: >
+    The Strict-Transport-Security (HSTS) header is not present in the server response. 
+    Without it, browsers may allow downgrade attacks to HTTP.
+  reference:
+    - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
+  tags: headers,misconfiguration,hsts
+
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+
+    matchers:
+      - type: word
+        part: header
+        words:
+          - "Strict-Transport-Security"
+        negative: true

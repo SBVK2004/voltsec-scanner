@@ -1,0 +1,21 @@
+id: missing-content-security-policy
+
+info:
+  name: Missing Content-Security-Policy Header
+  description: >
+    The Content-Security-Policy header is missing in the server response. This may allow XSS and data injection attacks.
+  severity: medium
+  type: custom
+
+request:
+  method: GET
+  path: "{{target}}"
+
+matchers:
+  - type: header
+    name: Content-Security-Policy
+    condition: missing
+
+poc:
+  - message: "Header 'Content-Security-Policy' is missing in response"
+    evidence_from: response.headers
